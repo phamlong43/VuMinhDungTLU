@@ -5,10 +5,13 @@ import tensorflow as tf
 import joblib
 from multiprocessing import Process, Queue
 import time
+import os
 
-FRAME_WIDTH = 320
-FRAME_HEIGHT = 240
-QUEUE_MAX_SIZE = 3
+FRAME_WIDTH = 640  # Tăng độ phân giải để nhận diện tốt hơn
+FRAME_HEIGHT = 480
+QUEUE_MAX_SIZE = 5
+CONFIDENCE_THRESHOLD = 0.7  # Ngưỡng tin cậy tối thiểu
+INFERENCE_SKIP = 2  # Chỉ inference mỗi 2 frame để tăng hiệu suất
 
 def capture_frame(queue):
     cap = cv2.VideoCapture(0)
@@ -18,6 +21,7 @@ def capture_frame(queue):
 
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, FRAME_WIDTH)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, FRAME_HEIGHT)
+    cap.set(cv2.CAP_PROP_FPS, 30)  # Cố định FPS
 
     print("Capture: Đang chạy...")
     while True:
@@ -39,19 +43,26 @@ def capture_frame(queue):
 def hand_inference(input_queue, output_queue):
     mp_hands = mp.solutions.hands
     mp_drawing = mp.solutions.drawing_utils
+    mp_drawing_styles = mp.solutions.drawing_styles
 
-    interpreter = tf.lite.Interpreter(model_path="MLP_Hand.tflite")
-    interpreter.allocate_tensors()
-    input_details = interpreter.get_input_details()
-    output_details = interpreter.get_output_details()
+    # Load model và label encoder với error handling
+    try:
+        interpreter = tf.lite.Interpreter(model_path="MLP_Hand.tflite")
+        interpreter.allocate_tensors()
+        input_details = interpreter.get_input_details()
+        output_details = interpreter.get_output_details()
 
-    le = joblib.load("label_encoder.pkl")
+        le = joblib.load("label_encoder.pkl")
+        print(f"Đã load model thành công. Các nhãn: {list(le.classes_)}")
+    except Exception as e:
+        print(f"Lỗi load model: {e}")
+        return
 
     hands = mp_hands.Hands(
         static_image_mode=False,
         max_num_hands=1,
-        min_detection_confidence=0.5,
-        min_tracking_confidence=0.5
+        min_detection_confidence=0.7,  # Tăng ngưỡng để giảm false positive
+        min_tracking_confidence=0.7
     )
 
     print("Inference: Đang chạy...")
@@ -74,7 +85,9 @@ def hand_inference(input_queue, output_queue):
                 mp_drawing.draw_landmarks(
                     annotated_frame,
                     hand_landmarks,
-                    mp_hands.HAND_CONNECTIONS
+                    mp_hands.HAND_CONNECTIONS,
+                    mp_drawing_styles.get_default_hand_landmarks_style(),
+                    mp_drawing_styles.get_default_hand_connections_style()
                 )
 
                 landmark_list = []
@@ -89,19 +102,44 @@ def hand_inference(input_queue, output_queue):
 
                     label_index = np.argmax(prediction)
                     confidence = prediction[0][label_index]
-                    gesture_label = le.inverse_transform([label_index])[0]
+                    
+                    if confidence > CONFIDENCE_THRESHOLD:
+                        gesture_label = le.inverse_transform([label_index])[0]
 
-                    print(f"[Dự đoán] {gesture_label} ({confidence*100:.1f}%)")
+                        print(f"[Dự đoán] {gesture_label} ({confidence*100:.1f}%)")
 
-                    cv2.putText(
-                        annotated_frame,
-                        f"{gesture_label} ({confidence*100:.1f}%)",
-                        (10, 50),
-                        cv2.FONT_HERSHEY_SIMPLEX,
-                        1.2,
-                        (0, 0, 255),
-                        2
-                    )
+                        # Màu sắc thay đổi theo độ tin cậy
+                        color = (0, 255, 0) if confidence > 0.8 else (0, 165, 255)
+
+                        cv2.putText(
+                            annotated_frame,
+                            f"Ky hieu: {gesture_label}",
+                            (10, 50),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            1.2,
+                            color,
+                            3
+                        )
+                        
+                        cv2.putText(
+                            annotated_frame,
+                            f"Do tin cay: {confidence*100:.1f}%",
+                            (10, 90),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.8,
+                            color,
+                            2
+                        )
+                    else:
+                        cv2.putText(
+                            annotated_frame,
+                            f"Do tin cay thap: {confidence*100:.1f}%",
+                            (10, 50),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.8,
+                            (0, 0, 255),
+                            2
+                        )
                 else:
                     print("Không đủ điểm landmark.")
         else:

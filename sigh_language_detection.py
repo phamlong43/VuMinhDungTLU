@@ -13,6 +13,7 @@ def dist(a, b):
 
 # Hàm xác định ngón đang giơ (simple rule-based)
 def fingers_up(hand_landmarks, handedness='Right'):
+    
     """
     hand_landmarks: list of 21 (x,y) coordinates normalized (0..1)
     handedness: 'Right' or 'Left' (MediaPipe trả về label)
