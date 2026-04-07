@@ -138,8 +138,8 @@ fun TabBar(
                 .fillMaxWidth()
                 .height(80.dp)
         ) {
-            val curveDepth = +55.dp.toPx()
-            val curveWidth = 80.dp.toPx()
+            val curveDepth = 45.dp.toPx()
+            val curveWidth = 90.dp.toPx()
             val centerX = size.width / 2
 
             val path = Path().apply {
@@ -148,8 +148,8 @@ fun TabBar(
                 lineTo(centerX - curveWidth / 2, 0f)
 
                 cubicTo(
-                    centerX - curveWidth / 4, curveDepth * 1.5f,
-                    centerX + curveWidth / 4, curveDepth * 1.5f,
+                    centerX - curveWidth / 2, curveDepth * 2f,
+                    centerX + curveWidth / 2, curveDepth * 2f,
                     centerX + curveWidth / 2, 0f
                 )
 
