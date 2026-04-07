@@ -138,19 +138,39 @@ fun TabBar(
                 .fillMaxWidth()
                 .height(80.dp)
         ) {
-            val curveDepth = 45.dp.toPx()
-            val curveWidth = 90.dp.toPx()
-            val centerX = size.width / 2
+            val curveDepth = 40.dp.toPx()
+            val curveWidth = 76.dp.toPx()
+            val shoulder = 40.dp.toPx()
+            val tabWidthPx = tabWidth.toPx()
+            val startPaddingPx = startPadding.toPx()
+            val centerX = startPaddingPx + (indicatorPosition * tabWidthPx) + (tabWidthPx / 2f)
+            val notchLeft = centerX - curveWidth / 2f
+            val notchRight = centerX + curveWidth / 2f
 
             val path = Path().apply {
                 moveTo(0f, size.height)
                 lineTo(0f, 0f)
-                lineTo(centerX - curveWidth / 2, 0f)
+                lineTo(notchLeft - shoulder, 0f)
 
+                // Shoulder curve: ease into the dip instead of dropping immediately.
                 cubicTo(
-                    centerX - curveWidth / 2, curveDepth * 2f,
-                    centerX + curveWidth / 2, curveDepth * 2f,
-                    centerX + curveWidth / 2, 0f
+                    notchLeft - shoulder * 0.55f, 0f,
+                    notchLeft - shoulder * 0.15f, curveDepth * 0.45f,
+                    notchLeft, curveDepth
+                )
+
+                // Main dip under the floating indicator.
+                cubicTo(
+                    centerX - curveWidth * 0.22f, curveDepth * 2f,
+                    centerX + curveWidth * 0.22f, curveDepth * 2f,
+                    notchRight, curveDepth
+                )
+
+                // Shoulder curve out of the dip.
+                cubicTo(
+                    notchRight + shoulder * 0.45f, curveDepth * 0f,
+                    notchRight + shoulder * 0.05f, curveDepth * 0.85f,
+                    notchRight + shoulder , 0f
                 )
 
                 lineTo(size.width, 0f)
@@ -165,9 +185,6 @@ fun TabBar(
                 .offset(x = startPadding + (indicatorPosition * 72).dp)
                 .width(tabWidth)
                 .padding(horizontal = 11.dp)
-                .graphicsLayer {
-                    translationX = indicatorPosition * 72
-                }
                 .size(50.dp),
             contentAlignment = Alignment.Center
         ) {
