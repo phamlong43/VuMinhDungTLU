@@ -1,0 +1,18 @@
+R_DEF: Internal format may change without notice
+local
+color black
+color ic_launcher_background
+color purple_200
+color purple_500
+color purple_700
+color teal_200
+color teal_700
+color white
+mipmap ic_launcher
+raw ic_ai
+raw ic_caidat
+raw ic_hoithoai
+raw ic_kynang
+raw ic_thongbao
+string app_name
+style Theme.KolApp

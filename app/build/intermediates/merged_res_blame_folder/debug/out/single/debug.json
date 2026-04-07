@@ -1,0 +1,26 @@
+[
+    {
+        "merged": "com.example.kolapp-merged_res-48:/raw_ic_hoithoai.svg.flat",
+        "source": "com.example.kolapp-main-50:/raw/ic_hoithoai.svg"
+    },
+    {
+        "merged": "com.example.kolapp-merged_res-48:/raw_ic_kynang.svg.flat",
+        "source": "com.example.kolapp-main-50:/raw/ic_kynang.svg"
+    },
+    {
+        "merged": "com.example.kolapp-merged_res-48:/raw_ic_ai.svg.flat",
+        "source": "com.example.kolapp-main-50:/raw/ic_ai.svg"
+    },
+    {
+        "merged": "com.example.kolapp-merged_res-48:/raw_ic_caidat.svg.flat",
+        "source": "com.example.kolapp-main-50:/raw/ic_caidat.svg"
+    },
+    {
+        "merged": "com.example.kolapp-merged_res-48:/raw_ic_thongbao.svg.flat",
+        "source": "com.example.kolapp-main-50:/raw/ic_thongbao.svg"
+    },
+    {
+        "merged": "com.example.kolapp-merged_res-48:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.example.kolapp-main-50:/mipmap-anydpi-v26/ic_launcher.xml"
+    }
+]
